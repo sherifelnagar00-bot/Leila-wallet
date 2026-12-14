@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEILA WALLET</title>
+<style>
+:root{--gold:#d6ad55;--gold2:#f0d58e;--ink:#111;--panel:#1c1c1c;--muted:#aaa;--red:#9f3030}
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f7f3e9;font-family:Tahoma,Arial,sans-serif}
+header{padding:20px 16px;text-align:center;background:linear-gradient(120deg,#080808,#282016);border-bottom:1px solid #6f5729}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:var(--gold2)}header small{display:block;color:#c6b68e;margin-top:5px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#151515;position:sticky;top:0;z-index:2}
+nav button,.btn{border:1px solid #705a2e;background:#211d15;color:#f7e6bd;padding:11px 14px;border-radius:10px;font-weight:bold;white-space:nowrap;cursor:pointer}
+nav button.active,.btn.primary{background:var(--gold);color:#17130b;border-color:var(--gold)}
+main{max-width:900px;margin:18px auto;padding:0 13px 40px}.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid #383027;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #0005}
+h2{font-size:19px;color:var(--gold2);margin:0 0 14px}h3{font-size:16px;color:#ead39d;margin:4px 0 12px}
+label{display:block;color:#d7c9a7;font-size:13px;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #514633;background:#111;color:white;font-size:15px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.btn{margin-top:12px}.btn.danger{border-color:#853b3b;color:#ffc1c1;background:#321919}
+.note{color:#bdb5a4;font-size:12px;line-height:1.7}.gold{color:var(--gold2)}.hidden{display:none!important}
+.stat{font-size:27px;color:var(--gold2);font-weight:bold}.muted{color:var(--muted);font-size:13px}
+.progress{height:10px;background:#444;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--gold);width:0}
+.item{padding:11px 0;border-bottom:1px solid #39332a;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:#40331b;color:#f2d58f}
+hr{border:0;border-top:1px solid #40392e;margin:16px 0}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#e7c775;color:#17120a;padding:12px 18px;border-radius:10px;display:none;z-index:5}
+@media(max-width:480px){.logo{font-size:21px}nav button{padding:10px;font-size:12px}}
+</style></head>
+<body>
+<header><div class="logo">LEILA WALLET</div><small>نظام ولاء عملاء مغسلة أبو ليلة</small></header>
+<nav>
+<button class="active" data-page="customer">محفظة العميل</button>
+<button data-page="worker">الموظف</button>
+<button data-page="admin">الإدارة</button>
+<button data-page="reports">التقارير</button>
+</nav>
+<main>
+<section id="customer" class="page active">
+ <div class="card"><h2>محفظة العميل</h2>
+  <label>كود العميل أو رقم الموبايل</label><input id="custLookup" placeholder="مثال: L001 أو رقم الموبايل">
+  <button class="btn primary" onclick="showCustomer()">عرض المحفظة</button>
+  <div id="customerView" class="hidden"></div>
+ </div>
+ <p class="note">العميل يرى تقدمه ومكافآته فقط. أسعار الخدمات لا تظهر في واجهة العميل.</p>
+</section>
+<section id="worker" class="page">
+ <div class="card" id="workerLogin"><h2>دخول الموظف</h2>
+  <label>اسم المستخدم</label><input id="wUser" autocomplete="username">
+  <label>الرقم السري</label><input id="wPass" type="password" autocomplete="current-password">
+  <button class="btn primary" onclick="workerSignIn()">دخول</button>
+ </div>
+ <div id="workerPanel" class="hidden">
+  <div class="card"><div class="item"><h2>تسجيل غسلة</h2><button class="btn danger" onclick="workerSignOut()">تسجيل خروج</button></div>
+   <div class="muted" id="workerWelcome"></div>
+   <label>كود العميل أو رقم الموبايل</label><input id="workCustomer" placeholder="ابحث عن العميل">
+   <label>نوع المركبة</label><select id="vehicle"><option value="car">سيارة</option><option value="bike">موتوسيكل</option></select>
+   <label>الخدمة</label><select id="service" onchange="updateServiceHint()">
+    <option value="car150">سيارة - داخلي وخارجي</option>
+    <option value="car180">سيارة - داخلي وخارجي + شنطة</option>
+    <option value="outside">سيارة - خارجي فقط</option>
+    <option value="inside">سيارة - داخلي فقط</option>
+    <option value="bike50">موتوسيكل - غسيل</option>
+   </select>
+   <div class="note" id="serviceHint">الخدمة تدخل ضمن مكافأة السيارة.</div>
+   <label>الرقم السري للموظف لتأكيد العملية</label><input id="workConfirmPass" type="password">
+   <button class="btn primary" onclick="recordWash()">تأكيد تسجيل الغسلة</button>
+  </div>
+  <div class="card"><h3>آخر العمليات المسجلة</h3><div id="workerRecent" class="muted">لا توجد عمليات بعد.</div></div>
+ </div>
+</section>
+<section id="admin" class="page">
+ <div class="card" id="adminLogin"><h2>دخول الإدارة</h2>
+  <label>الرقم السري للمالك</label><input id="adminPass" type="password">
+  <button class="btn primary" onclick="adminSignIn()">دخول لوحة الإدارة</button>
+  <p class="note">الرقم السري التجريبي لأول تشغيل: <b>2468</b></p>
+ </div>
+ <div id="adminPanel" class="hidden">
+  <div class="item"><h2>لوحة الإدارة</h2><button class="btn danger" onclick="adminSignOut()">تسجيل خروج</button></div>
+  <div class="card"><h3>إضافة عميل جديد</h3><div class="row">
+   <div><label>اسم العميل</label><input id="newName" placeholder="الاسم بالكامل"></div>
+   <div><label>رقم الموبايل</label><input id="newPhone" placeholder="01xxxxxxxxx"></div>
+  </div><button class="btn primary" onclick="addCustomer()">إضافة العميل</button></div>
+  <div class="card"><h3>إضافة موظف جديد</h3><div class="row">
+   <div><label>اسم الموظف</label><input id="newWorkerName"></div>
+   <div><label>اسم المستخدم</label><input id="newWorkerUser"></div>
+   <div><label>رقم سري للموظف</label><input id="newWorkerPass" type="password"></div>
+  </div><button class="btn primary" onclick="addWorker()">إنشاء حساب الموظف</button>
+  <p class="note">يمكن للموظف الدخول من تبويب «الموظف» باستخدام اسم المستخدم والرقم السري.</p></div>
+  <div class="card"><h3>تغيير رقم سري الإدارة</h3><label>الرقم السري الحالي</label><input id="oldAdminPass" type="password">
+   <label>الرقم السري الجديد</label><input id="newAdminPass" type="password">
+   <button class="btn" onclick="changeAdminPass()">حفظ الرقم السري الجديد</button></div>
+  <div class="card"><h3>العملاء</h3><input id="adminCustomerSearch" placeholder="ابحث بالاسم أو الموبايل أو الكود" oninput="renderCustomers()"><div id="customersList"></div></div>
+  <div class="card"><h3>الموظفون</h3><div id="workersList"></div></div>
+ </div>
+</section>
+<section id="reports" class="page">
+ <div class="card"><h2>ملخص التقارير</h2><div class="row">
+  <div><div class="muted">إجمالي العمليات</div><div class="stat" id="rWashes">0</div></div>
+  <div><div class="muted">الإيرادات المسجلة</div><div class="stat" id="rRevenue">0 ج</div></div>
+  <div><div class="muted">الغسلات المجانية</div><div class="stat" id="rFree">0</div></div>
+  <div><div class="muted">عدد العملاء</div><div class="stat" id="rCustomers">0</div></div>
+ </div><hr><h3>آخر العمليات</h3><div id="reportList"></div>
+ <p class="note">التقارير هنا تجريبية ومحفوظة على نفس المتصفح والجهاز.</p></div>
+</section>
+</main><div id="toast"></div>
+<script>
+const KEY='leila_wallet_v3_data';
+let db=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!db){db={adminPass:'2468',customers:[],workers:[{name:'موظف تجريبي',user:'worker1',pass:'1234',active:true}],history:[],seq:1};save();}
+let currentWorker=null,adminOpen=false;
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(b.dataset.page).classList.add('active');if(b.dataset.page==='reports')renderReports();});
+function addCustomer(){let name=newName.value.trim(),phone=newPhone.value.trim();if(!name||!phone)return toast('اكتب اسم العميل ورقم الموبايل');if(db.customers.some(c=>c.phone===phone))return toast('رقم الموبايل مسجل قبل كده');let id='L'+String(db.seq++).padStart(3,'0');db.customers.push({id,name,phone,car:0,bike:0,carpet:0,created:new Date().toISOString()});save();newName.value='';newPhone.value='';renderCustomers();toast('تم إضافة العميل. كوده: '+id);}
+function addWorker(){let name=newWorkerName.value.trim(),user=newWorkerUser.value.trim(),pass=newWorkerPass.value;if(!name||!user||!pass)return toast('اكمل بيانات الموظف');if(db.workers.some(w=>w.user===user))return toast('اسم المستخدم مستخدم بالفعل');db.workers.push({name,user,pass,active:true});save();newWorkerName.value=newWorkerUser.value=newWorkerPass.value='';renderWorkers();toast('تم إنشاء حساب الموظف');}
+function adminSignIn(){if(adminPass.value===db.adminPass){adminOpen=true;adminLogin.classList.add('hidden');adminPanel.classList.remove('hidden');renderCustomers();renderWorkers();toast('تم الدخول للإدارة');}else toast('الرقم السري غير صحيح');}
+function adminSignOut(){adminOpen=false;adminPanel.classList.add('hidden');adminLogin.classList.remove('hidden');adminPass.value='';}
+function changeAdminPass(){if(oldAdminPass.value!==db.adminPass)return toast('الرقم السري الحالي غير صحيح');if(newAdminPass.value.length<4)return toast('الرقم الجديد لازم يكون 4 أرقام أو أكثر');db.adminPass=newAdminPass.value;save();oldAdminPass.value=newAdminPass.value='';toast('تم تغيير رقم سري الإدارة');}
+function renderCustomers(){if(!adminOpen)return;let q=(adminCustomerSearch.value||'').toLowerCase();customersList.innerHTML='';db.customers.filter(c=>(c.name+c.phone+c.id).toLowerCase().includes(q)).forEach(c=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<div><b>${esc(c.name)}</b><div class="muted">${esc(c.id)} · ${esc(c.phone)}</div><div class="muted">السيارة: ${c.car}/5 · الموتوسيكل: ${c.bike}/5</div></div><button class="btn" onclick="copyCode('${c.id}')">نسخ الكود</button>`;customersList.appendChild(d);});if(!customersList.children.length)customersList.textContent='لا يوجد عملاء مطابقون.';}
+function renderWorkers(){if(!adminOpen)return;workersList.innerHTML='';db.workers.forEach((w,i)=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<div><b>${esc(w.name)}</b><div class="muted">اسم المستخدم: ${esc(w.user)} · ${w.active?'نشط':'موقوف'}</div></div><div><button class="btn" onclick="resetWorker(${i})">تغيير الرقم السري</button> <button class="btn ${w.active?'danger':''}" onclick="toggleWorker(${i})">${w.active?'إيقاف':'تفعيل'}</button></div>`;workersList.appendChild(d);});}
+function resetWorker(i){let p=prompt('اكتب الرقم السري الجديد للموظف:');if(p===null)return;if(p.length<4)return toast('الرقم السري قصير');db.workers[i].pass=p;save();toast('تم تغيير الرقم السري');}
+function toggleWorker(i){db.workers[i].active=!db.workers[i].active;save();renderWorkers();toast('تم تحديث حالة الموظف');}
+function copyCode(id){navigator.clipboard?.writeText(id);toast('كود العميل: '+id);}
+function workerSignIn(){let w=db.workers.find(x=>x.user===wUser.value.trim()&&x.pass===wPass.value&&x.active);if(!w)return toast('بيانات الدخول غير صحيحة أو الحساب موقوف');currentWorker=w;workerLogin.classList.add('hidden');workerPanel.classList.remove('hidden');workerWelcome.textContent='أهلاً '+w.name;wPass.value='';renderWorkerRecent();}
+function workerSignOut(){currentWorker=null;workerPanel.classList.add('hidden');workerLogin.classList.remove('hidden');}
+function updateServiceHint(){let s=service.value;serviceHint.textContent=({car150:'تُضاف للمكافأة: 5 غسلات مؤهلة ثم السادسة مجانية (داخلي وخارجي فقط).',car180:'تُضاف للمكافأة، والمكافأة المجانية لا تشمل الشنطة.',outside:'هذه الخدمة لا تدخل في عداد مكافآت السيارة.',inside:'هذه الخدمة لا تدخل في عداد مكافآت السيارة.',bike50:'تُضاف لمحفظة الموتوسيكل فقط: 5 غسلات ثم السادسة مجانية.',carpet:'تُضاف لمحفظة السجاد: 5 غسلات بالسعر الكامل، والغسلة السادسة بخصم 50%.'})[s];document.getElementById('carpetMetersWrap').classList.toggle('hidden',s!=='carpet');}
+function recordWash(){if(!currentWorker)return toast('سجل دخول الموظف أولاً');let q=workCustomer.value.trim();let c=db.customers.find(x=>x.id.toLowerCase()===q.toLowerCase()||x.phone===q);if(!c)return toast('العميل غير موجود. راجع الكود أو رقم الموبايل');if(workConfirmPass.value!==currentWorker.pass)return toast('الرقم السري للموظف غير صحيح');let s=service.value,v=vehicle.value;let meters=0;if(s==='carpet'){meters=Number(document.getElementById('carpetMeters').value);if(!Number.isFinite(meters)||meters<=0)return toast('اكتب عدد أمتار صحيح');}else if((s==='bike50'&&v!=='bike')||(s!=='bike50'&&s!=='carpet'&&v!=='car'))return toast('نوع المركبة لا يطابق الخدمة المختارة');let price=s==='carpet'?meters*15:({car150:150,car180:180,outside:70,inside:70,bike50:50}[s]);if(s==='carpet'){let discounted=(c.carpet||0)===5;let finalPrice=discounted?price*0.5:price;db.history.push({customer:c.id,service:s,meters,price:finalPrice,originalPrice:price,discount:discounted?50:0,free:false,worker:currentWorker.name,date:new Date().toISOString(),vehicle:'carpet',eligible:true});c.carpet=discounted?0:(c.carpet||0)+1;save();workConfirmPass.value='';workCustomer.value='';document.getElementById('carpetMeters').value='';renderWorkerRecent();toast(discounted?'تم تسجيل الغسلة السادسة بخصم 50%':'تم تسجيل غسلة السجاد بنجاح');return;}let eligible=s==='car150'||s==='car180'||s==='bike50';if(eligible){let key=v==='car'?'car':'bike';c[key]++;if(c[key]===6){c[key]=0;db.history.push({customer:c.id,service:s,price:0,free:true,worker:currentWorker.name,date:new Date().toISOString(),vehicle:v});save();workConfirmPass.value='';workCustomer.value='';renderWorkerRecent();toast('اكتملت 5 غسلات: تم تسجيل الغسلة السادسة مجاناً!');return;}}db.history.push({customer:c.id,service:s,price,free:false,worker:currentWorker.name,date:new Date().toISOString(),vehicle:v,eligible});save();workConfirmPass.value='';workCustomer.value='';renderWorkerRecent();toast('تم تسجيل الغسلة بنجاح');}
+function renderWorkerRecent(){let arr=db.history.slice(-5).reverse();workerRecent.innerHTML=arr.map(h=>`<div class="item"><span>${esc(h.customer)} · ${h.free?'مجانية':h.service==='carpet'?'سجاد '+h.meters+'م · '+h.price+' جنيه':h.price+' جنيه'}</span><span class="muted">${new Date(h.date).toLocaleString('ar-EG')}</span></div>`).join('')||'لا توجد عمليات بعد.';}
+function showCustomer(){let q=custLookup.value.trim();let c=db.customers.find(x=>x.id.toLowerCase()===q.toLowerCase()||x.phone===q);if(!c){customerView.classList.remove('hidden');customerView.innerHTML='<p class="muted">لم يتم العثور على العميل.</p>';return;}customerView.classList.remove('hidden');customerView.innerHTML=`<hr><h3>${esc(c.name)}</h3><div class="muted">كود العميل: ${esc(c.id)}</div><div class="card"><h3>محفظة السيارة</h3><div class="stat">${c.car} / 5</div><div class="progress"><span style="width:${c.car*20}%"></span></div><div class="muted">${c.car===5?'المكافأة جاهزة!':'باقي '+(5-c.car)+' غسلات للمكافأة'}</div></div><div class="card"><h3>محفظة الموتوسيكل</h3><div class="stat">${c.bike} / 5</div><div class="progress"><span style="width:${c.bike*20}%"></span></div><div class="muted">${c.bike===5?'المكافأة جاهزة!':'باقي '+(5-c.bike)+' غسلات للمكافأة'}</div></div><div class="card"><h3>محفظة السجاد</h3><div class="stat">${c.carpet||0} / 5</div><div class="progress"><span style="width:${(c.carpet||0)*20}%"></span></div><div class="muted">${(c.carpet||0)===5?'الخصم جاهز: 50% على الغسلة القادمة':'باقي '+(5-(c.carpet||0))+' غسلات للخصم 50%'}</div></div><h3>سجل الزيارات والمكافآت</h3>${db.history.filter(h=>h.customer===c.id).slice().reverse().map(h=>`<div class="item"><span>${h.free?'غسلة مجانية':h.service==='carpet'?'غسيل سجاد · '+h.meters+' متر · '+(h.discount?'خصم 50%':''):'غسلة مسجلة'}</span><span class="muted">${new Date(h.date).toLocaleDateString('ar-EG')}</span></div>`).join('')||'<p class="muted">لا توجد زيارات مسجلة.</p>'}`;}
+function renderReports(){rWashes.textContent=db.history.length;rRevenue.textContent=db.history.reduce((a,h)=>a+(h.price||0),0)+' ج';rFree.textContent=db.history.filter(h=>h.free).length;rCustomers.textContent=db.customers.length;reportList.innerHTML=db.history.slice().reverse().slice(0,30).map(h=>`<div class="item"><span>${esc(h.customer)} · ${h.free?'مجانية':h.service==='carpet'?'سجاد '+h.meters+'م · '+h.price+' جنيه':h.price+' جنيه'}</span><span class="muted">${esc(h.worker)} · ${new Date(h.date).toLocaleString('ar-EG')}</span></div>`).join('')||'لا توجد عمليات حتى الآن.';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script></body></html>
